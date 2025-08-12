@@ -31,38 +31,39 @@
             "
             @export="exportYaml"
             @delete-flow="deleteFlow"
+            @save-tabs="saveDefaultTabs"
+            @reset-tabs="resetDefaultTabs"
             :is-namespace="false"
         />
     </div>
 </template>
 
 <script setup lang="ts">
-    import {computed, getCurrentInstance} from "vue";
+    import {computed} from "vue";
     import {useStore} from "vuex"
     import {useRouter, useRoute} from "vue-router";
     import {useI18n} from "vue-i18n";
     import EditorButtons from "./EditorButtons.vue";
     import FlowPlaygroundToggle from "./FlowPlaygroundToggle.vue";
     import ValidationError from "../flows/ValidationError.vue";
-
-    import localUtils from "../../utils/utils";
     import {useFlowOutdatedErrors} from "./flowOutdatedErrors";
     import {useEditorStore} from "../../stores/editor";
+    import {setCustomDefaultTabs, resetDefaultTabs as resetDefaultTabsUtil} from "override/components/flows/panelDefinition";
+    import {useToast} from "../../utils/toast";
+    import localUtils from "../../utils/utils";
+
+    const props = defineProps<{
+        panels?: Array<{tabs: Array<{value: string}>}>
+    }>();
 
     const {t} = useI18n();
-
-    const exportYaml = () => {
-        const blob = new Blob([store.state.flow.flowYaml], {type: "text/yaml"});
-        localUtils.downloadUrl(window.URL.createObjectURL(blob), "flow.yaml");
-    };
-
     const store = useStore()
     const editorStore = useEditorStore();
     const router = useRouter()
     const route = useRoute()
     const routeParams = computed(() => route.params)
-
     const {translateError, translateErrorWithKey} = useFlowOutdatedErrors();
+    const toast = useToast();
 
     const isSettingsPlaygroundEnabled = computed(() => localStorage.getItem("editorPlayground") === "true");
     const isCreating = computed(() => store.state.flow.isCreating === true)
@@ -74,7 +75,6 @@
     const flowParsed = computed(() => store.state.flow.flow)
     const tabs = computed<{dirty:boolean}[]>(() => editorStore.tabs)
     const metadata = computed(() => store.state.flow.metadata);
-    const toast = getCurrentInstance()?.appContext.config.globalProperties.$toast();
     const flowWarnings = computed(() => {
 
         const outdatedWarning =
@@ -97,6 +97,11 @@
 
         return warnings.length === 0 ? undefined : warnings;
     });
+
+    const exportYaml = () => {
+        const blob = new Blob([store.state.flow.flowYaml], {type: "text/yaml"});
+        localUtils.downloadUrl(window.URL.createObjectURL(blob), "flow.yaml");
+    };
 
     async function save(){
         const creating = isCreating.value
@@ -128,6 +133,20 @@
             .then(() => {
                 toast.deleted(metadata.value.id);
             });
+    };
+
+    const saveDefaultTabs = () => {
+        const panels = props.panels || [];
+        if (panels.length > 0) {
+            const tabValues = panels.flatMap(panel => panel.tabs.map(tab => tab.value));
+            setCustomDefaultTabs(tabValues);
+            toast.success(t("flow_editor.default_tabs_saved"));
+        }
+    };
+
+    const resetDefaultTabs = () => {
+        resetDefaultTabsUtil();
+        toast.success(t("flow_editor.default_tabs_reset"));
     };
 </script>
 

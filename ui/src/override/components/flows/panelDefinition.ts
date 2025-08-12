@@ -14,7 +14,28 @@ import LowCodeEditorWrapper from "../../../components/inputs/LowCodeEditorWrappe
 import PluginDocumentationWrapper from "../../../components/plugins/PluginDocumentationWrapper.vue";
 import BlueprintsWrapper from "../../../components/flows/blueprints/BlueprintsWrapper.vue";
 
-export const DEFAULT_ACTIVE_TABS = ["code", "doc"]
+const DEFAULT_TABS = ["code", "doc"];
+const STORAGE_KEY = "flow-default-tabs";
+
+function getDefaultActiveTabs(): string[] {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+    return DEFAULT_TABS;
+}
+
+function setCustomDefaultTabs(tabs: string[]): void {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tabs));
+}
+
+function resetDefaultTabs(): void {
+    localStorage.removeItem(STORAGE_KEY);
+}
+
+export const DEFAULT_ACTIVE_TABS = getDefaultActiveTabs();
+export {setCustomDefaultTabs, resetDefaultTabs, DEFAULT_TABS, getDefaultActiveTabs}
 
 export const EDITOR_ELEMENTS = [
     {

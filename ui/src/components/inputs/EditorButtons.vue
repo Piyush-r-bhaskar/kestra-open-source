@@ -32,6 +32,22 @@
                     >
                         {{ t("copy") }}
                     </el-dropdown-item>
+
+                    <el-dropdown-item
+                        :icon="PlusThick"
+                        size="large"
+                        @click="forwardEvent('save-tabs', $event)"
+                    >
+                        {{ t("flow_editor.save_default_tabs") }}
+                    </el-dropdown-item>
+
+                    <el-dropdown-item
+                        :icon="MinusThick"
+                        size="large"
+                        @click="forwardEvent('reset-tabs', $event)"
+                    >
+                        {{ t("flow_editor.reset_default_tabs") }}
+                    </el-dropdown-item>
                 </el-dropdown-menu>
             </template>
         </el-dropdown>
@@ -60,6 +76,8 @@
     import ContentCopy from "vue-material-design-icons/ContentCopy.vue";
     import ContentSave from "vue-material-design-icons/ContentSave.vue";
     import Download from "vue-material-design-icons/Download.vue";
+    import PlusThick from "vue-material-design-icons/PlusThick.vue";
+    import MinusThick from "vue-material-design-icons/MinusThick.vue";
     import {usePlaygroundStore} from "../../stores/playground";
     import {useEditorStore} from "../../stores/editor";
 
@@ -84,7 +102,9 @@
         "delete-flow",
         "copy",
         "save",
-        "export"
+        "export",
+        "save-tabs",
+        "reset-tabs"
     ])
 
     const hasErrors = computed(() => props.errors && props.errors.length > 0);

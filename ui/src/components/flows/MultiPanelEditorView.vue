@@ -12,7 +12,7 @@
                     {{ element.button.label }}
                 </button>
             </div>
-            <EditorButtonsWrapper />
+            <EditorButtonsWrapper :panels="panels" />
         </div>
         <div class="editor-wrapper">
             <Splitpanes class="default-theme editor-panels" horizontal>
@@ -42,7 +42,7 @@
     import FlowPlayground from "./FlowPlayground.vue";
     import EditorButtonsWrapper from "../inputs/EditorButtonsWrapper.vue";
     import KeyShortcuts from "../inputs/KeyShortcuts.vue";
-    import {DEFAULT_ACTIVE_TABS, EDITOR_ELEMENTS} from "override/components/flows/panelDefinition";
+    import {DEFAULT_ACTIVE_TABS, EDITOR_ELEMENTS, getDefaultActiveTabs} from "override/components/flows/panelDefinition";
     import {useCodePanels, useInitialCodeTabs} from "./useCodePanels";
     import {useTopologyPanels} from "./useTopologyPanels";
     import {useKeyShortcuts} from "../../utils/useKeyShortcuts";
@@ -183,10 +183,25 @@
         return /^nocode-\d{4}/.test(key) ? key.slice(0, 6) + key.slice(11) : key
     }
 
+    const isCreating = computed(() => store.state.flow.isCreating === true)
+
+    const getInitialPanels = () => {
+        if (isTourRunning.value) {
+            return DEFAULT_TOUR_TABS.map((p):Panel => ({
+                tabs: p.tabs.map(t => EDITOR_ELEMENTS.find(e => e.value === t)!),
+                activeTab: EDITOR_ELEMENTS.find(e => e.value === p.activeTab)!,
+                size: p.size
+            }));
+        }
+        if (isCreating.value) {
+            return getDefaultActiveTabs().map((t):Panel => getPanelFromValue(t).panel);
+        }
+        return DEFAULT_ACTIVE_TABS.map((t):Panel => getPanelFromValue(t).panel);
+    };
+
     const panels: Ref<Panel[]> = useStorage<any>(
         `flow-${flow.value.namespace}-${flow.value.id}`,
-        DEFAULT_ACTIVE_TABS
-            .map((t):Panel => getPanelFromValue(t).panel),
+        getInitialPanels(),
         undefined,
         {
             serializer: {

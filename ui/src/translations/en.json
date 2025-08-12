@@ -474,6 +474,12 @@
     "flow export": "Are you sure you want to export <code>{flowCount}</code> flow(s)?",
     "flows exported": "<code>{count}</code> Flow(s) exported",
     "export all flows": "Export all flows",
+    "flow_editor": {
+        "save_default_tabs": "Save this layout for flow creation",
+        "reset_default_tabs": "Reset to default layout",
+        "default_tabs_saved": "Tab layout saved as default for new flows",
+        "default_tabs_reset": "Tab layout reset to default"
+    },
     "import": "Import",
     "disable": "Disable",
     "enable": "Enable",
