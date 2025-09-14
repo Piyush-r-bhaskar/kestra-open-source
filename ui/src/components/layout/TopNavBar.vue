@@ -2,10 +2,13 @@
     <nav data-component="FILENAME_PLACEHOLDER" class="d-flex w-100 gap-3 top-bar">
         <div class="d-flex flex-column flex-grow-1 flex-shrink-1 overflow-hidden top-title">
             <el-breadcrumb v-if="breadcrumb">
-                <el-breadcrumb-item v-for="(item, x) in breadcrumb" :key="x" :class="{'pe-none': item.disabled}">
-                    <router-link :to="!item.disabled ? item.link : {}">
+                <el-breadcrumb-item v-for="(item, i) in breadcrumb" :key="i" :class="{'pe-none': item.disabled}">
+                    <component
+                        :is="item.link && !item.disabled ? 'router-link' : 'span'"
+                        v-bind="item.link && !item.disabled ? {to: item.link} : {}"
+                    >
                         {{ item.label }}
-                    </router-link>
+                    </component>
                 </el-breadcrumb-item>
             </el-breadcrumb>
             <h1 class="h5 fw-semibold m-0 d-inline-flex">
